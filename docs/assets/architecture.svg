@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840" width="1600" height="840" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E6BFF"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.09"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="840" fill="url(#bg)"/>
+  <text x="800" y="48" text-anchor="middle" font-size="28" font-weight="800" fill="#0F172A">Subsurface Well-Log Lakehouse Architecture (RP66 v1 &rarr; Azure Medallion &amp; OSDU)</text>
+  <text x="800" y="76" text-anchor="middle" font-size="15" font-weight="600" fill="#475569">Domain-Hardened Parsing &bull; Index-Domain Isolation &bull; Hybrid Multi-Dim Arrays &bull; Petrophysical QA Gate &bull; ACID Delta Lake</text>
+
+  <!-- Layer 1: Bronze -->
+  <rect x="40" y="120" width="275" height="390" rx="16" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="40" y="120" width="275" height="46" rx="16" fill="#78350F"/>
+  <rect x="40" y="146" width="275" height="20" fill="#78350F"/>
+  <text x="177" y="150" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">1. BRONZE (ADLS Gen2)</text>
+  <text x="60" y="198" font-size="14" font-weight="700" fill="#0F172A">Raw RP66 v1 .DLIS Files</text>
+  <text x="60" y="222" font-size="12.5" fill="#475569">&bull; Multi-Logical Files (LF0..LFn)</text>
+  <text x="60" y="244" font-size="12.5" fill="#475569">&bull; Mixed DEPTH &amp; TIME Frames</text>
+  <text x="60" y="266" font-size="12.5" fill="#475569">&bull; 192-Button FMI Borehole Images</text>
+  <text x="60" y="288" font-size="12.5" fill="#475569">&bull; 64-Sample Full-Waveform Sonic</text>
+  <text x="60" y="310" font-size="12.5" fill="#475569">&bull; 32-Bin NMR T2 Distributions</text>
+  <text x="60" y="332" font-size="12.5" fill="#475569">&bull; Vendor Mnemonics (SLB/HAL/BHI)</text>
+  <rect x="60" y="362" width="235" height="124" rx="10" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="76" y="388" font-size="13" font-weight="800" fill="#92400E">Orchestration Trigger</text>
+  <text x="76" y="410" font-size="12" fill="#78350F">Azure Data Factory (ADF)</text>
+  <text x="76" y="430" font-size="12" fill="#78350F">BlobCreated Event on /bronze/</text>
+  <text x="76" y="450" font-size="12" fill="#78350F">Secretless Managed Identity</text>
+  <text x="76" y="470" font-size="12" fill="#78350F">+ SHA-256 Lineage Hash</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="315" y1="315" x2="368" y2="315" stroke="#1E6BFF" stroke-width="3.5" marker-end="url(#arrow)"/>
+
+  <!-- Layer 2: Hardened Parser -->
+  <rect x="374" y="120" width="335" height="390" rx="16" fill="#FFFFFF" stroke="#1E6BFF" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="374" y="120" width="335" height="46" rx="16" fill="#1E6BFF"/>
+  <rect x="374" y="146" width="335" height="20" fill="#1E6BFF"/>
+  <text x="541" y="150" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">2. HARDENED RP66 ENGINE</text>
+  <text x="394" y="198" font-size="14" font-weight="700" fill="#0F172A">dlisio + PyArrow Core</text>
+  <text x="394" y="222" font-size="12.5" fill="#334155">1. Log-only ErrorHandler + Latin1</text>
+  <text x="394" y="244" font-size="12.5" fill="#334155">2. ASCII-safe ID Sanitizer</text>
+  <text x="394" y="266" font-size="12.5" fill="#334155">3. Strict DEPTH vs TIME Isolation</text>
+  <text x="394" y="288" font-size="12.5" fill="#334155">4. -999.25 Sentinel &rarr; Arrow Null</text>
+  <rect x="394" y="310" width="295" height="92" rx="10" fill="#EFF6FF" stroke="#3B82F6"/>
+  <text x="410" y="334" font-size="13" font-weight="800" fill="#1D4ED8">Hybrid Array Strategy</text>
+  <text x="410" y="355" font-size="12" fill="#1E3A8A">&bull; AUTO: FixedSizeListArray (Lossless)</text>
+  <text x="410" y="375" font-size="12" fill="#1E3A8A">&bull; EXPLODE: cols if dim &le; 64 else BINARY</text>
+  <text x="410" y="393" font-size="12" fill="#1E3A8A">  (Prevents 400+ column BI explosion)</text>
+  <rect x="394" y="416" width="295" height="72" rx="10" fill="#F1F5F9" stroke="#64748B"/>
+  <text x="410" y="440" font-size="13" font-weight="800" fill="#0F172A">Full EFLR Provenance Sidecar</text>
+  <text x="410" y="460" font-size="12" fill="#475569">Origins, Tools, Calibrations, Zones,</text>
+  <text x="410" y="477" font-size="12" fill="#475569">Parameters &rarr; meta_eflr.json</text>
+
+  <!-- Arrow 2 -> Quarantine (Down) -->
+  <line x1="541" y1="510" x2="541" y2="578" stroke="#EF4444" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
+  <rect x="374" y="586" width="335" height="175" rx="14" fill="#FEF2F2" stroke="#EF4444" stroke-width="2" filter="url(#shadow)"/>
+  <text x="541" y="618" text-anchor="middle" font-size="15" font-weight="800" fill="#991B1B">QUARANTINE DLQ (Non-Fatal)</text>
+  <text x="394" y="646" font-size="12.5" fill="#7F1D1D">&bull; MISSING_CHANNEL_REF (e.g. CHANN1)</text>
+  <text x="394" y="668" font-size="12.5" fill="#7F1D1D">&bull; TRUNCATED_FILE / LOAD_FAILURE</text>
+  <text x="394" y="690" font-size="12.5" fill="#7F1D1D">&bull; QA_THRESHOLD_BREACH</text>
+  <text x="394" y="718" font-size="12" font-weight="700" fill="#991B1B">Bad frames logged; valid frames continue!</text>
+  <text x="394" y="740" font-size="11.5" font-family="Consolas, monospace" fill="#7F1D1D">/quarantine/&lt;stem&gt;__quarantine.json</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="709" y1="315" x2="762" y2="315" stroke="#1E6BFF" stroke-width="3.5" marker-end="url(#arrow)"/>
+
+  <!-- Layer 3: Silver + QA -->
+  <rect x="768" y="120" width="365" height="390" rx="16" fill="#FFFFFF" stroke="#64748B" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="768" y="120" width="365" height="46" rx="16" fill="#334155"/>
+  <rect x="768" y="146" width="365" height="20" fill="#334155"/>
+  <text x="950" y="150" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">3. SILVER + QA GATE</text>
+  <text x="788" y="198" font-size="14" font-weight="700" fill="#0F172A">Hive-Partitioned ZSTD Parquet</text>
+  <rect x="788" y="212" width="325" height="58" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="800" y="234" font-size="11.5" font-family="Consolas, monospace" fill="#1E293B">/silver/well_id=W/lf=00/</text>
+  <text x="800" y="254" font-size="11.5" font-family="Consolas, monospace" fill="#1E293B">  index_domain=DEPTH/frame=MAIN/data.parquet</text>
+
+  <text x="788" y="300" font-size="14" font-weight="700" fill="#0F172A">Petrophysical &amp; Geophysical QA</text>
+  <text x="788" y="324" font-size="12.5" fill="#334155">&bull; 0% Null Index &amp; Strict Monotonicity</text>
+  <text x="788" y="346" font-size="12.5" fill="#334155">&bull; PWLS Physical Bounds (GR, RHOB, NPHI)</text>
+  <text x="788" y="368" font-size="12.5" fill="#334155">&bull; Caliper Washout Interval Flagging</text>
+  <text x="788" y="390" font-size="12.5" fill="#334155">&bull; Seismic-Tie Readiness (DTC + RHOB)</text>
+  <rect x="788" y="416" width="325" height="72" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="804" y="440" font-size="13" font-weight="800" fill="#065F46">Scorecard Output (0-100)</text>
+  <text x="804" y="460" font-size="12" fill="#047857">PASS (&ge;90) / WARN (60-89) / FAIL (&lt;60)</text>
+  <text x="804" y="478" font-size="11.5" font-family="Consolas, monospace" fill="#065F46">qa_scorecard.json</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="1133" y1="315" x2="1186" y2="315" stroke="#1E6BFF" stroke-width="3.5" marker-end="url(#arrow)"/>
+
+  <!-- Layer 4: Gold & Consumption -->
+  <rect x="1192" y="120" width="368" height="390" rx="16" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="1192" y="120" width="368" height="46" rx="16" fill="#D97706"/>
+  <rect x="1192" y="146" width="368" height="20" fill="#D97706"/>
+  <text x="1376" y="150" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">4. GOLD DELTA &amp; ANALYTICS</text>
+  <text x="1212" y="198" font-size="14" font-weight="700" fill="#0F172A">PWLS v3.0 Curated Delta Lake</text>
+  <text x="1212" y="222" font-size="12.5" fill="#334155">&bull; Canonical Mnemonics + UOM Standard</text>
+  <text x="1212" y="244" font-size="12.5" fill="#334155">&bull; Derived: VSH_LINEAR, PHID</text>
+  <text x="1212" y="266" font-size="12.5" fill="#334155">&bull; Derived: ACOUSTIC_IMPEDANCE</text>
+  <text x="1212" y="288" font-size="12.5" fill="#334155">&bull; Derived: WASHOUT_FLAG</text>
+  <rect x="1212" y="310" width="328" height="82" rx="10" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="1228" y="335" font-size="13" font-weight="800" fill="#92400E">Query &amp; Lakehouse Targets</text>
+  <text x="1228" y="356" font-size="12" fill="#78350F">&bull; DuckDB In-Process SQL (119.2&times; faster)</text>
+  <text x="1228" y="376" font-size="12" fill="#78350F">&bull; Azure Databricks &amp; Microsoft Fabric</text>
+  <rect x="1212" y="408" width="328" height="80" rx="10" fill="#EFF6FF" stroke="#1E6BFF"/>
+  <text x="1228" y="432" font-size="13" font-weight="800" fill="#1E40AF">Streamlit Lakehouse Studio</text>
+  <text x="1228" y="453" font-size="12" fill="#1E3A8A">Interactive Triple-Combo, 192-FMI Viewer,</text>
+  <text x="1228" y="472" font-size="12" fill="#1E3A8A">OSDU Inspector &amp; Live DuckDB SQL Console</text>
+
+  <!-- Governance / OSDU Bottom Bar -->
+  <rect x="768" y="586" width="792" height="175" rx="14" fill="#0F172A" filter="url(#shadow)"/>
+  <text x="794" y="620" font-size="16" font-weight="800" fill="#38BDF8">GOVERNANCE, OSDU INTEROPERABILITY &amp; ACID LINEAGE</text>
+  <text x="794" y="652" font-size="13" fill="#E2E8F0">&bull; OSDU Manifest: <tspan font-family="Consolas, monospace" fill="#34D399">osdu:wks:work-product-component--WellLog:1.2.0</tspan> per Logical File</text>
+  <text x="794" y="680" font-size="13" fill="#E2E8F0">&bull; Delta Audit Log: <tspan font-family="Consolas, monospace" fill="#FBBF24">/manifests/delta/conversion_runs/</tspan> (run_id, sha256, rows, QA grade)</text>
+  <text x="794" y="708" font-size="13" fill="#E2E8F0">&bull; Azure Cloud IaC: Parameterized Bicep (ADLS Gen2 HNS + ADF + Log Analytics + Secretless RBAC)</text>
+  <text x="794" y="736" font-size="13" fill="#94A3B8">&bull; Zero-Secret Hygiene: Managed Identity / DefaultAzureCredential &bull; GitHub Actions Ruff + Pytest CI</text>
+
+  <line x1="950" y1="510" x2="950" y2="578" stroke="#1E6BFF" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="1376" y1="510" x2="1376" y2="578" stroke="#1E6BFF" stroke-width="3" marker-end="url(#arrow)"/>
+</svg>
