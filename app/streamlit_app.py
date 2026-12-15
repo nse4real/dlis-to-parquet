@@ -34,25 +34,26 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      .stApp { background-color: #F8FAFC; }
-      h1, h2, h3 { color: #0F172A; font-family: 'Segoe UI', system-ui, sans-serif; }
+      .stApp { background-color: #F6F4EE; color: #171614; }
+      section[data-testid="stSidebar"] { background-color: #ECE8DF; border-right: 1px solid #D6D1C7; }
+      h1, h2, h3 { color: #171614; font-family: Georgia, 'Times New Roman', serif; }
       div[data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-top: 4px solid #1E6BFF;
-        border-radius: 10px;
+        border: 1px solid #D6D1C7;
+        border-radius: 2px;
         padding: 14px 18px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
       }
       .hero-strip {
-        background: linear-gradient(120deg, #0F172A 0%, #1E3A8A 60%, #1E6BFF 100%);
-        color: #FFFFFF;
-        padding: 20px 26px;
-        border-radius: 14px;
+        background: #FFFFFF;
+        border: 1px solid #D6D1C7;
+        border-left: 5px solid #1B4D89;
+        color: #171614;
+        padding: 20px 24px;
         margin-bottom: 18px;
       }
-      .hero-strip h1 { color: #FFFFFF !important; margin: 0 0 6px 0; font-size: 1.75rem; }
-      .hero-strip p { color: #DBEAFE; margin: 0; font-size: 0.98rem; }
+      .hero-strip h1 { color: #171614 !important; margin: 0 0 6px 0; font-size: 1.85rem; }
+      .hero-strip p { color: #57534E; margin: 0; font-size: 0.98rem; font-family: 'Segoe UI', system-ui, sans-serif; }
+      button[kind="primary"] { background-color: #1B4D89 !important; border-color: #1B4D89 !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -74,8 +75,8 @@ with st.sidebar:
 st.markdown(
     """
     <div class="hero-strip">
-      <h1>DLIS-to-Parquet — Subsurface Well-Log Lakehouse Studio</h1>
-      <p>Binary RP66 v1 Archives &rarr; Petrophysical QA Gate &rarr; PWLS v3.0 Gold Delta Lake &rarr; OSDU WellLog:1.2.0</p>
+      <h1>DLIS-to-Parquet — Subsurface well-log lakehouse studio</h1>
+      <p>Binary RP66 v1 archives to petrophysical QA scorecards, Energistics PWLS v3.0 Delta Lake, and OSDU WellLog:1.2.0</p>
     </div>
     """,
     unsafe_allow_html=True,
