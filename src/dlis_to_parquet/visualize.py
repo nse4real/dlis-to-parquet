@@ -1,4 +1,8 @@
-"""Publication-grade petrophysical, borehole-image, and benchmark visual renderer."""
+"""Editorial-grade petrophysical, borehole-image, and benchmark visual renderer.
+
+Uses an archival geological-survey plate palette (#F6F4EE ground, #FFFFFF tracks,
+#171614 carbon ink, #1B4D89 survey cobalt, #1E6B45 forest, #B93815 terracotta).
+"""
 
 from __future__ import annotations
 
@@ -13,15 +17,35 @@ import pyarrow.parquet as pq
 
 from .lakehouse import load_gold_dataframe
 
+_GROUND = "#F6F4EE"
+_TRACK_BG = "#FFFFFF"
+_INK = "#171614"
+_MUTED = "#57534E"
+_RULE = "#D6D1C7"
+_COBALT = "#1B4D89"
+_FOREST = "#1E6B45"
+_TERRACOTTA = "#B93815"
+_OCHRE = "#C57B14"
+_PLUM = "#5B3A69"
+
 plt.rcParams.update(
     {
         "font.family": "DejaVu Sans",
-        "axes.edgecolor": "#CBD5E1",
+        "axes.edgecolor": _RULE,
         "axes.linewidth": 0.9,
-        "figure.facecolor": "#FFFFFF",
-        "axes.facecolor": "#FFFFFF",
+        "figure.facecolor": _GROUND,
+        "axes.facecolor": _TRACK_BG,
+        "text.color": _INK,
+        "xtick.color": _MUTED,
+        "ytick.color": _MUTED,
     }
 )
+
+
+def _despine(ax: Any, keep_top: bool = False) -> None:
+    ax.spines["right"].set_visible(False)
+    if not keep_top:
+        ax.spines["top"].set_visible(False)
 
 
 def render_triple_combo_plot(
@@ -35,108 +59,133 @@ def render_triple_combo_plot(
     df = load_gold_dataframe(lakehouse_root)
     if df.empty:
         raise ValueError("Gold Delta table is empty; run conversion first.")
-    wdf = df[df["_well_id"] == well_id].sort_values("DEPTH_M")
+    wdf = df[df["_well_id"] == well_id].sort_values("DEPTH_M").drop_duplicates(subset=["DEPTH_M"])
     if wdf.empty:
-        wdf = df.sort_values("DEPTH_M")
+        wdf = df.sort_values("DEPTH_M").drop_duplicates(subset=["DEPTH_M"])
         well_id = str(wdf["_well_id"].iloc[0])
 
     depth = wdf["DEPTH_M"].to_numpy()
     fig, axes = plt.subplots(
-        1, 5, figsize=(16, 9.5), sharey=True, gridspec_kw={"width_ratios": [1.0, 0.9, 1.15, 1.15, 1.15]}
+        1,
+        5,
+        figsize=(16, 9.4),
+        sharey=True,
+        gridspec_kw={"width_ratios": [1.0, 0.9, 1.15, 1.15, 1.15]},
     )
-    fig.subplots_adjust(wspace=0.14, top=0.84, bottom=0.07, left=0.06, right=0.98)
+    fig.patch.set_facecolor(_GROUND)
+    fig.subplots_adjust(wspace=0.14, top=0.83, bottom=0.07, left=0.06, right=0.98)
 
-    # Track 1: Gamma Ray + Linear Vshale
+    # Track 1: Gamma Ray + Shale baseline
     ax = axes[0]
+    _despine(ax)
     gr = wdf["GR_GAPI"].to_numpy()
-    ax.plot(gr, depth, color="#16A34A", lw=1.2, label="GR (gAPI)")
-    ax.fill_betweenx(depth, 0, gr, where=~np.isnan(gr), color="#DCFCE7", alpha=0.55)
-    ax.fill_betweenx(depth, 60, gr, where=(gr > 60), color="#94A3B8", alpha=0.35, label="Shale >60")
+    ax.plot(gr, depth, color=_FOREST, lw=1.15, label="GR (gAPI)")
+    ax.fill_betweenx(depth, 0, gr, where=~np.isnan(gr), color="#DCEBE1", alpha=0.55)
+    ax.fill_betweenx(depth, 60, gr, where=(gr > 60), color="#A8A29E", alpha=0.35, label="Shale >60")
     ax.set_xlim(0, 160)
-    ax.set_xlabel("GR (gAPI)", fontweight="bold", color="#15803D")
-    ax.set_ylabel("Measured Depth (m)", fontweight="bold", fontsize=11, color="#0F172A")
-    ax.set_title("Lithology\nGR + Vshale", fontsize=10, fontweight="bold", color="#0F172A", pad=8)
-    ax.grid(True, linestyle=":", color="#CBD5E1", alpha=0.8)
-    ax.legend(loc="lower right", fontsize=7.5, frameon=True)
+    ax.set_xlabel("GR (gAPI)", fontweight="bold", color=_FOREST)
+    ax.set_ylabel("Measured depth (m)", fontweight="bold", fontsize=11, color=_INK)
+    ax.set_title("Lithology\nGamma ray & shale", fontsize=10, fontweight="bold", color=_INK, pad=8)
+    ax.grid(True, linestyle=":", color=_RULE, alpha=0.85)
+    ax.legend(loc="lower right", fontsize=7.5, frameon=True, facecolor=_TRACK_BG, edgecolor=_RULE)
 
     # Track 2: Caliper + Washout Flag
     ax = axes[1]
+    _despine(ax)
     cali = wdf["CALI_IN"].to_numpy()
-    ax.plot(cali, depth, color="#0F172A", lw=1.2, label="CALI (in)")
-    ax.axvline(8.5, color="#EF4444", ls="--", lw=1.0, label="Bit Size 8.5\"")
+    ax.plot(cali, depth, color=_INK, lw=1.15, label="Caliper (in)")
+    ax.axvline(8.5, color=_TERRACOTTA, ls="--", lw=1.0, label="Bit size 8.5 in")
     wash = wdf["WASHOUT_FLAG"].to_numpy().astype(bool)
     if wash.any():
-        ax.fill_betweenx(depth, 8.5, cali, where=wash, color="#FCA5A5", alpha=0.65, label="Washout")
+        ax.fill_betweenx(depth, 8.5, cali, where=wash, color="#E8B4A8", alpha=0.7, label="Washout")
     ax.set_xlim(6, 14)
-    ax.set_xlabel("Caliper (in)", fontweight="bold", color="#0F172A")
-    ax.set_title("Borehole QC\nCaliper / Washout", fontsize=10, fontweight="bold", color="#0F172A", pad=8)
-    ax.grid(True, linestyle=":", color="#CBD5E1", alpha=0.8)
-    ax.legend(loc="lower right", fontsize=7.5, frameon=True)
+    ax.set_xlabel("Caliper (in)", fontweight="bold", color=_INK)
+    ax.set_title("Borehole quality\nCaliper & washout", fontsize=10, fontweight="bold", color=_INK, pad=8)
+    ax.grid(True, linestyle=":", color=_RULE, alpha=0.85)
+    ax.legend(loc="lower right", fontsize=7.5, frameon=True, facecolor=_TRACK_BG, edgecolor=_RULE)
 
     # Track 3: Deep Resistivity (log scale)
     ax = axes[2]
+    _despine(ax)
     rt = np.clip(wdf["RT_OHMM"].to_numpy(), 0.2, 1000.0)
-    ax.semilogx(rt, depth, color="#DC2626", lw=1.35, label="RT (ohm.m)")
-    ax.fill_betweenx(depth, 10.0, rt, where=(rt > 10.0), color="#FEF08A", alpha=0.55, label="Pay Rt>10")
+    ax.semilogx(rt, depth, color=_TERRACOTTA, lw=1.3, label="RT (ohm.m)")
+    ax.fill_betweenx(depth, 10.0, rt, where=(rt > 10.0), color="#F3E3B2", alpha=0.65, label="Pay Rt > 10")
     ax.set_xlim(0.2, 500)
-    ax.set_xlabel("RT (ohm.m)", fontweight="bold", color="#B91C1C")
-    ax.set_title("Fluid Saturation\nDeep Resistivity", fontsize=10, fontweight="bold", color="#0F172A", pad=8)
-    ax.grid(True, which="both", linestyle=":", color="#CBD5E1", alpha=0.8)
-    ax.legend(loc="lower right", fontsize=7.5, frameon=True)
+    ax.set_xlabel("RT (ohm.m)", fontweight="bold", color=_TERRACOTTA)
+    ax.set_title("Fluid saturation\nDeep resistivity", fontsize=10, fontweight="bold", color=_INK, pad=8)
+    ax.grid(True, which="both", linestyle=":", color=_RULE, alpha=0.85)
+    ax.legend(loc="lower right", fontsize=7.5, frameon=True, facecolor=_TRACK_BG, edgecolor=_RULE)
 
     # Track 4: Density (RHOB) + Neutron Porosity (NPHI) Crossover
     ax = axes[3]
+    _despine(ax)
     rhob = wdf["RHOB_G_CM3"].to_numpy()
     nphi = wdf["NPHI_V_V"].to_numpy()
-    # Map NPHI (0.45 -> -0.15) onto RHOB (1.95 -> 2.95) scale so sandstone/gas crosses over
     nphi_equiv = 2.70 - (nphi * 1.6667)
-    ax.plot(rhob, depth, color="#DC2626", lw=1.25, label="RHOB (g/cm3)")
-    ax.plot(nphi_equiv, depth, color="#1E6BFF", lw=1.25, ls="--", label="NPHI (v/v)")
+    ax.plot(rhob, depth, color=_TERRACOTTA, lw=1.2, label="RHOB (g/cm3)")
+    ax.plot(nphi_equiv, depth, color=_COBALT, lw=1.2, ls="--", label="NPHI (v/v)")
     ax.fill_betweenx(
-        depth, rhob, nphi_equiv,
+        depth,
+        rhob,
+        nphi_equiv,
         where=(rhob < nphi_equiv),
-        color="#FDE047", alpha=0.65, label="Gas Crossover",
+        color="#F0CF7B",
+        alpha=0.65,
+        label="Gas crossover",
     )
     ax.fill_betweenx(
-        depth, rhob, nphi_equiv,
+        depth,
+        rhob,
+        nphi_equiv,
         where=(rhob >= nphi_equiv),
-        color="#CBD5E1", alpha=0.4, label="Shale Separation",
+        color="#D6D1C7",
+        alpha=0.45,
+        label="Shale separation",
     )
     ax.set_xlim(1.90, 2.95)
-    ax.set_xlabel("RHOB (1.9-2.95)", fontweight="bold", color="#1E6BFF")
-    ax.set_title("Porosity & Gas\nRHOB / NPHI", fontsize=10, fontweight="bold", color="#0F172A", pad=8)
-    ax.grid(True, linestyle=":", color="#CBD5E1", alpha=0.8)
-    ax.legend(loc="lower right", fontsize=7.2, frameon=True)
+    ax.set_xlabel("RHOB (1.90-2.95)", fontweight="bold", color=_COBALT)
+    ax.set_title("Porosity & gas\nDensity / neutron", fontsize=10, fontweight="bold", color=_INK, pad=8)
+    ax.grid(True, linestyle=":", color=_RULE, alpha=0.85)
+    ax.legend(loc="lower right", fontsize=7.2, frameon=True, facecolor=_TRACK_BG, edgecolor=_RULE)
 
-    # Track 5: Sonic DTC + Derived Acoustic Impedance (Geophysics Seismic Tie)
+    # Track 5: Sonic DTC + Derived Acoustic Impedance
     ax = axes[4]
+    ax.spines["right"].set_visible(False)
     dtc = wdf["DTC_US_FT"].to_numpy()
-    ai = wdf["ACOUSTIC_IMPEDANCE"].to_numpy() / 1000.0  # km/s * g/cm3
-    ax.plot(dtc, depth, color="#7C3AED", lw=1.2, label="DTC (us/ft)")
+    ai = wdf["ACOUSTIC_IMPEDANCE"].to_numpy() / 1000.0
+    ax.plot(dtc, depth, color=_PLUM, lw=1.15, label="DTC (us/ft)")
     ax.set_xlim(130, 40)
-    ax.set_xlabel("DTC (us/ft)", fontweight="bold", color="#6D28D9")
+    ax.set_xlabel("DTC (us/ft)", fontweight="bold", color=_PLUM)
     ax2 = ax.twiny()
-    ax2.plot(ai, depth, color="#0284C7", lw=1.1, alpha=0.85, label="AI (kRayl)")
+    ax2.spines["right"].set_visible(False)
+    ax2.plot(ai, depth, color=_COBALT, lw=1.1, alpha=0.88, label="AI (kRayl)")
     ax2.set_xlim(4.0, 16.0)
-    ax2.set_xlabel("Acoustic Imp.", fontsize=8.5, color="#0284C7")
-    ax.set_title("Geophysics Tie\nDTC + Impedance", fontsize=10, fontweight="bold", color="#0F172A", pad=8)
-    ax.grid(True, linestyle=":", color="#CBD5E1", alpha=0.8)
-    ax.legend(loc="lower left", fontsize=7.2, frameon=True)
+    ax2.set_xlabel("Acoustic impedance (kRayl)", fontsize=8.5, color=_COBALT)
+    ax.set_title("Seismic tie\nDTC & impedance", fontsize=10, fontweight="bold", color=_INK, pad=8)
+    ax.grid(True, linestyle=":", color=_RULE, alpha=0.85)
+    ax.legend(loc="lower left", fontsize=7.2, frameon=True, facecolor=_TRACK_BG, edgecolor=_RULE)
 
     axes[0].invert_yaxis()
     fig.suptitle(
-        f"Gold Delta Lakehouse — Petrophysical & Seismic-Tie Composite ({well_id})",
-        fontsize=14.5, fontweight="bold", color="#0F172A", y=0.965,
+        f"Gold Delta Lakehouse — Petrophysical & seismic-tie composite ({well_id})",
+        fontsize=15,
+        fontweight="bold",
+        fontfamily="Georgia",
+        color=_INK,
+        y=0.96,
     )
     fig.text(
-        0.5, 0.915,
-        "Normalized via Energistics PWLS v3.0  |  -999.25 Sentinels Decoded to Arrow Null  |  Rendered from Gold Delta Lake",
-        ha="center", fontsize=10, color="#475569",
+        0.5,
+        0.912,
+        "Normalized via Energistics PWLS v3.0 · -999.25 sentinels decoded to Arrow null · Read directly from Gold Delta Lake",
+        ha="center",
+        fontsize=9.8,
+        color=_MUTED,
     )
 
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=dpi)
+    fig.savefig(out, dpi=dpi, facecolor=_GROUND)
     plt.close(fig)
     return out
 
@@ -168,7 +217,8 @@ def render_borehole_image_and_waveforms(
     nmr_arr = np.array(nmr_tbl["NMR_T2"].to_pylist(), dtype=np.float32)
 
     fig, axes = plt.subplots(1, 3, figsize=(17.0, 7.2))
-    fig.subplots_adjust(wspace=0.45, top=0.82, bottom=0.11, left=0.06, right=0.97)
+    fig.patch.set_facecolor(_GROUND)
+    fig.subplots_adjust(wspace=0.45, top=0.81, bottom=0.11, left=0.06, right=0.97)
 
     # Panel 1: 192-Button FMI Image
     ax = axes[0]
@@ -178,10 +228,10 @@ def render_borehole_image_and_waveforms(
         cmap="YlOrBr_r",
         extent=[0, 360, float(fmi_depth[-1]), float(fmi_depth[0])],
     )
-    ax.set_title("192-Button FMI Borehole Image\n(FixedSizeListArray[float32, 192])", fontweight="bold", fontsize=10.5)
-    ax.set_xlabel("Borehole Azimuth (deg)")
-    ax.set_ylabel("Measured Depth (m)")
-    fig.colorbar(im1, ax=ax, fraction=0.045, pad=0.03, label="Micro-Res (V)")
+    ax.set_title("192-button FMI borehole image\nFixedSizeListArray[float32, 192]", fontweight="bold", fontsize=10.5)
+    ax.set_xlabel("Borehole azimuth (deg)")
+    ax.set_ylabel("Measured depth (m)")
+    fig.colorbar(im1, ax=ax, fraction=0.045, pad=0.03, label="Micro-res (V)")
 
     # Panel 2: 64-Sample Full Waveform Sonic
     ax = axes[1]
@@ -193,9 +243,9 @@ def render_borehole_image_and_waveforms(
         vmax=0.9,
         extent=[0, 64, float(wf_depth[-1]), float(wf_depth[0])],
     )
-    ax.set_title("64-Sample Full-Waveform Sonic\n(FixedSizeListArray[float32, 64])", fontweight="bold", fontsize=10.5)
-    ax.set_xlabel("Acoustic Sample Index")
-    ax.set_ylabel("Measured Depth (m)")
+    ax.set_title("64-sample full-waveform sonic\nFixedSizeListArray[float32, 64]", fontweight="bold", fontsize=10.5)
+    ax.set_xlabel("Acoustic sample index")
+    ax.set_ylabel("Measured depth (m)")
     fig.colorbar(im2, ax=ax, fraction=0.045, pad=0.03, label="Amplitude (V)")
 
     # Panel 3: 32-Bin NMR T2 Distribution (TIME-indexed LWD frame)
@@ -203,28 +253,35 @@ def render_borehole_image_and_waveforms(
     im3 = ax.imshow(
         nmr_arr.T,
         aspect="auto",
-        cmap="viridis",
+        cmap="cividis",
         origin="lower",
         extent=[float(nmr_time[0]), float(nmr_time[-1]), 0, 32],
     )
-    ax.set_title("32-Bin NMR T2 Distribution\n(TIME-Indexed Frame Isolated)", fontweight="bold", fontsize=10.5)
-    ax.set_xlabel("LWD Elapsed Time (s)")
-    ax.set_ylabel("NMR T2 Relaxation Bin")
-    fig.colorbar(im3, ax=ax, fraction=0.045, pad=0.03, label="Porosity Bin (v/v)")
+    ax.set_title("32-bin NMR T2 distribution\nTIME-indexed frame isolated", fontweight="bold", fontsize=10.5)
+    ax.set_xlabel("LWD elapsed time (s)")
+    ax.set_ylabel("NMR T2 relaxation bin")
+    fig.colorbar(im3, ax=ax, fraction=0.045, pad=0.03, label="Porosity bin (v/v)")
 
     fig.suptitle(
-        f"Lossless Multi-Dimensional Array Channels in Silver Parquet ({well_id})",
-        fontsize=14, fontweight="bold", color="#0F172A", y=0.95,
+        f"Lossless multi-dimensional array channels in Silver Parquet ({well_id})",
+        fontsize=14.5,
+        fontweight="bold",
+        fontfamily="Georgia",
+        color=_INK,
+        y=0.95,
     )
     fig.text(
-        0.5, 0.89,
-        "Zero 400-Column BI Explosion  |  100% Exact NumPy <-> PyArrow FixedSizeList Round-Trip Fidelity",
-        ha="center", fontsize=10, color="#475569",
+        0.5,
+        0.888,
+        "Zero 400-column BI explosion · Exact NumPy to PyArrow FixedSizeList round-trip fidelity",
+        ha="center",
+        fontsize=10,
+        color=_MUTED,
     )
 
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=dpi)
+    fig.savefig(out, dpi=dpi, facecolor=_GROUND)
     plt.close(fig)
     return out
 
@@ -241,7 +298,6 @@ def render_real_ukcs_plot(
     idx_col = (tbl.schema.metadata or {}).get(b"dlis.index_channel", b"").decode("utf-8") or df.columns[0]
     depth = df[idx_col].to_numpy()
 
-    # Pick up to 4 informative dynamic numeric scalar curves (exclude FRAMENO & zero-variance constants)
     candidates = [
         c
         for c in df.columns
@@ -264,37 +320,46 @@ def render_real_ukcs_plot(
         if c not in chosen:
             chosen.append(c)
 
-    palette = ["#16A34A", "#1E6BFF", "#DC2626", "#7C3AED"]
-    fig, axes = plt.subplots(1, max(1, len(chosen)), figsize=(14, 7.5), sharey=True)
+    palette = [_FOREST, _COBALT, _TERRACOTTA, _PLUM, _OCHRE]
+    fig, axes = plt.subplots(1, max(1, len(chosen)), figsize=(14.5, 7.5), sharey=True)
     if len(chosen) == 1:
         axes = [axes]
-    fig.subplots_adjust(wspace=0.16, top=0.83, bottom=0.09, left=0.07, right=0.97)
+    fig.patch.set_facecolor(_GROUND)
+    fig.subplots_adjust(wspace=0.16, top=0.82, bottom=0.09, left=0.07, right=0.97)
 
     for i, col in enumerate(chosen):
         ax = axes[i]
+        _despine(ax)
         vals = df[col].to_numpy(dtype=np.float64)
         ax.plot(vals, depth, color=palette[i % len(palette)], lw=1.2)
         ax.xaxis.set_major_locator(plt.MaxNLocator(4))
         ax.set_xlabel(col, fontweight="bold", color=palette[i % len(palette)])
-        ax.set_title(f"Curve: {col}", fontsize=10.5, fontweight="bold", color="#0F172A")
-        ax.grid(True, linestyle=":", color="#CBD5E1")
+        ax.set_title(col, fontsize=10.5, fontweight="bold", color=_INK)
+        ax.grid(True, linestyle=":", color=_RULE)
         if i == 0:
-            ax.set_ylabel(f"Index ({idx_col})", fontweight="bold")
+            ax.set_ylabel(f"Index ({idx_col})", fontweight="bold", color=_INK)
     axes[0].invert_yaxis()
 
     fig.suptitle(
-        "Real Public North Sea UKCS Well 206/05a-3 — Silver Parquet Verification",
-        fontsize=14, fontweight="bold", color="#0F172A", y=0.95,
+        "Real public North Sea UKCS well 206/05a-3 — Silver Parquet verification",
+        fontsize=14.5,
+        fontweight="bold",
+        fontfamily="Georgia",
+        color=_INK,
+        y=0.95,
     )
     fig.text(
-        0.5, 0.89,
-        f"Source: Equinor Public Test Data (206_05a-_3_DWL_DWL_WIRE_258276498.DLIS)  |  {len(df):,} rows × {len(df.columns)} cols",
-        ha="center", fontsize=10, color="#475569",
+        0.5,
+        0.888,
+        f"Source: Equinor public archive (206_05a-_3_DWL_DWL_WIRE_258276498.DLIS) · {len(df):,} rows × {len(df.columns)} channels",
+        ha="center",
+        fontsize=10,
+        color=_MUTED,
     )
 
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=dpi)
+    fig.savefig(out, dpi=dpi, facecolor=_GROUND)
     plt.close(fig)
     return out
 
@@ -305,73 +370,84 @@ def render_benchmark_dashboard(
     *,
     dpi: int = 200,
 ) -> Path:
-    """Render measured compression & query latency speedup charts from benchmarks/results.json."""
+    """Render Tufte-style horizontal benchmark comparisons from benchmarks/results.json."""
     data: dict[str, Any] = json.loads(Path(results_json).read_text(encoding="utf-8"))
     storage = data["storage"]
     latency = data["query_latency"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.8))
-    fig.subplots_adjust(wspace=0.26, top=0.80, bottom=0.16, left=0.08, right=0.96)
+    fig, axes = plt.subplots(1, 2, figsize=(15.0, 5.4))
+    fig.patch.set_facecolor(_GROUND)
+    fig.subplots_adjust(wspace=0.40, top=0.77, bottom=0.15, left=0.14, right=0.95)
 
-    # Chart 1: Storage footprint
+    # Panel 1: Horizontal storage bars
     ax = axes[0]
-    labels = ["Raw DLIS\n(RP66 Binary)", "Parquet\n(Snappy)", "Parquet\n(ZSTD)", "Gold Delta\nLake"]
-    sizes_mb = [
+    ax.set_facecolor(_GROUND)
+    _despine(ax)
+    s_labels = ["Gold Delta Lake\n(curated scalar)", "Silver Parquet\n(ZSTD, +192-FMI)", "Raw RP66\n(.dlis binary)", "Silver Parquet\n(Snappy)"]
+    s_vals = [
+        storage["gold_delta_mb"],
+        storage["parquet_zstd_mb"],
         storage["raw_dlis_mb"],
         storage["parquet_snappy_mb"],
-        storage["parquet_zstd_mb"],
-        storage["gold_delta_mb"],
     ]
-    colors = ["#64748B", "#60A5FA", "#1E6BFF", "#0EA5E9"]
-    bars = ax.bar(labels, sizes_mb, color=colors, width=0.56, edgecolor="#0F172A", linewidth=0.6)
-    for bar, val in zip(bars, sizes_mb, strict=True):
-        ax.text(
-            bar.get_x() + bar.get_width() / 2,
-            val + max(sizes_mb) * 0.02,
-            f"{val:.2f} MB",
-            ha="center", va="bottom", fontweight="bold", fontsize=9.5, color="#0F172A",
-        )
-    ax.set_ylabel("Storage Size (MB)", fontweight="bold")
-    ax.set_title("Storage Footprint (Lower is Better)", fontweight="bold", fontsize=11.5, pad=10)
-    ax.set_ylim(0, max(sizes_mb) * 1.18)
-    ax.grid(axis="y", linestyle=":", color="#CBD5E1")
+    s_cols = [_COBALT, _FOREST, "#78716C", "#A8A29E"]
+    y_pos = np.arange(len(s_labels))
+    bars = ax.barh(y_pos, s_vals, color=s_cols, height=0.52)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(s_labels, fontsize=9.5, color=_INK)
+    ax.invert_yaxis()
+    ax.set_xlim(0, max(s_vals) * 1.24)
+    ax.set_xlabel("Footprint (MB)", fontweight="bold", color=_INK)
+    ax.set_title("Storage footprint (smaller is better)", loc="left", fontweight="bold", fontsize=11.5, color=_INK, pad=10)
+    ax.grid(axis="x", linestyle=":", color=_RULE)
+    for bar, val in zip(bars, s_vals, strict=True):
+        ax.text(val + max(s_vals) * 0.025, bar.get_y() + bar.get_height() / 2, f"{val:.2f} MB", va="center", fontweight="bold", fontsize=9.5, color=_INK)
 
-    # Chart 2: Query latency
+    # Panel 2: Horizontal query latency bars
     ax = axes[1]
-    q_labels = ["On-Demand\ndlisio Parse", "DuckDB over\nSilver Parquet", "DuckDB over\nGold Delta"]
-    q_ms = [
-        latency["dlisio_cold_ms"],
+    ax.set_facecolor(_GROUND)
+    _despine(ax)
+    q_labels = ["DuckDB on\nSilver Parquet", "DuckDB on\nGold Delta Lake", "On-demand\ndlisio parse"]
+    q_vals = [
         latency["duckdb_silver_ms"],
         latency["duckdb_gold_ms"],
+        latency["dlisio_cold_ms"],
     ]
-    q_colors = ["#EF4444", "#1E6BFF", "#10B981"]
-    q_bars = ax.bar(q_labels, q_ms, color=q_colors, width=0.52, edgecolor="#0F172A", linewidth=0.6)
-    for bar, val in zip(q_bars, q_ms, strict=True):
-        ax.text(
-            bar.get_x() + bar.get_width() / 2,
-            val + max(q_ms) * 0.02,
-            f"{val:.1f} ms",
-            ha="center", va="bottom", fontweight="bold", fontsize=9.5, color="#0F172A",
-        )
-    ax.set_ylabel("Query Latency (ms)", fontweight="bold")
-    ax.set_title("Analytical Depth-Slice Query Latency (Lower is Better)", fontweight="bold", fontsize=11.5, pad=10)
-    ax.set_ylim(0, max(q_ms) * 1.18)
-    ax.grid(axis="y", linestyle=":", color="#CBD5E1")
+    q_cols = [_COBALT, _FOREST, _TERRACOTTA]
+    qy = np.arange(len(q_labels))
+    qbars = ax.barh(qy, q_vals, color=q_cols, height=0.48)
+    ax.set_yticks(qy)
+    ax.set_yticklabels(q_labels, fontsize=9.5, color=_INK)
+    ax.invert_yaxis()
+    ax.set_xlim(0, max(q_vals) * 1.24)
+    ax.set_xlabel("Median query latency (ms)", fontweight="bold", color=_INK)
+    ax.set_title("Depth-slice query latency (faster is better)", loc="left", fontweight="bold", fontsize=11.5, color=_INK, pad=10)
+    ax.grid(axis="x", linestyle=":", color=_RULE)
+    for bar, val in zip(qbars, q_vals, strict=True):
+        ax.text(val + max(q_vals) * 0.025, bar.get_y() + bar.get_height() / 2, f"{val:.1f} ms", va="center", fontweight="bold", fontsize=9.5, color=_INK)
 
     speedup = latency.get("speedup_vs_dlisio", 1.0)
     comp_ratio = storage.get("zstd_compression_ratio", 1.0)
     fig.suptitle(
-        "Measured Performance: RP66 Binary DLIS vs. Parquet ZSTD & DuckDB Lakehouse",
-        fontsize=13.5, fontweight="bold", color="#0F172A", y=0.95,
+        "Measured benchmark: RP66 binary DLIS vs. Parquet ZSTD and DuckDB",
+        fontsize=14,
+        fontweight="bold",
+        fontfamily="Georgia",
+        color=_INK,
+        y=0.95,
     )
     fig.text(
-        0.5, 0.875,
-        f"Measured Speedup: {speedup:.1f}x faster analytical queries  |  {comp_ratio:.2f}x storage compression  |  {data.get('dataset_label', '')}",
-        ha="center", fontsize=10, color="#1E6BFF", fontweight="bold",
+        0.5,
+        0.87,
+        f"Measured speedup: {speedup:.1f}x faster queries ({latency['duckdb_silver_ms']:.2f} ms vs {latency['dlisio_cold_ms']:.1f} ms) · {comp_ratio:.2f}x ZSTD ratio · {data.get('dataset_label', '')}",
+        ha="center",
+        fontsize=9.5,
+        color=_COBALT,
+        fontweight="bold",
     )
 
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=dpi)
+    fig.savefig(out, dpi=dpi, facecolor=_GROUND)
     plt.close(fig)
     return out
