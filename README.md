@@ -316,7 +316,7 @@ dlis-to-parquet/
 
 <div align="center">
 
-**Built by [Nsenam Udoh](https://github.com/nse4real)** &mdash; Subsurface Data &amp; AI Engineering  
+**Built by [Senam Udoh](https://github.com/nse4real)** &mdash; Subsurface Data &amp; AI Engineering  
 *Open to subsurface lakehouse architecture, OSDU data quality modernization, and energy AI collaborations.*
 
 </div>
