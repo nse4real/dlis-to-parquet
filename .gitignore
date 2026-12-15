@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data, outputs, and local artifacts
+*.dlis
+*.DLIS
+*.parquet
+*.delta
+data/
+out/
+work/
+benchmarks/out/
+
+# Environment, secrets, and private notes
+.env
+.env.*
+CLAUDE.md
+HANDOFF.md
+*.docx
+
+# Tooling & test caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/

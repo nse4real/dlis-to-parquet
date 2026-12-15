@@ -1,0 +1,23 @@
+dlisio>=1.0.4
+pyarrow>=18.0
+deltalake>=0.22
+duckdb>=1.1
+pandas>=2.2
+numpy>=2.0
+pydantic>=2.9
+typer>=0.12
+rich>=13.9
+matplotlib>=3.9
+pillow>=10.4
+plotly>=5.24
+streamlit>=1.40
+azure-storage-file-datalake>=12.17
+azure-identity>=1.19
+# Testing, synthetic RP66 generation & media tooling
+dliswriter>=1.2.0
+pytest>=8.3
+pytest-cov>=5.0
+ruff>=0.7
+imageio>=2.35
+edge-tts>=6.1
+playwright>=1.48
