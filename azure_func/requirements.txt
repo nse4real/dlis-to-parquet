@@ -1,0 +1,4 @@
+azure-functions>=1.21.0
+azure-identity>=1.19.0
+azure-storage-file-datalake>=12.17.0
+dlis-to-parquet>=0.2.0

@@ -1,0 +1,28 @@
+{
+  "name": "tr_dlis_bronze_blob_created",
+  "properties": {
+    "description": "Event Grid BlobCreated trigger for new .dlis/.DLIS arrivals in bronze/dlis/",
+    "annotations": ["dlis", "medallion", "rp66"],
+    "pipelines": [
+      {
+        "pipelineReference": {
+          "referenceName": "pl_dlis_medallion_audit",
+          "type": "PipelineReference"
+        },
+        "parameters": {
+          "wellId": "@triggerBody().fileName"
+        }
+      }
+    ],
+    "type": "BlobEventsTrigger",
+    "typeProperties": {
+      "blobPathBeginsWith": "/bronze/blobs/dlis/",
+      "blobPathEndsWith": ".dlis",
+      "ignoreEmptyBlobs": true,
+      "scope": "<REPLACE_WITH_STORAGE_ACCOUNT_RESOURCE_ID>",
+      "events": [
+        "Microsoft.Storage.BlobCreated"
+      ]
+    }
+  }
+}
