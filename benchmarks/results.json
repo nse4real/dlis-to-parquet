@@ -1,0 +1,21 @@
+{
+  "dataset_label": "NORTHSEA-BENCH-20X (80,000 total samples across 4 frames, incl. 192-ch FMI)",
+  "ingestion": {
+    "snappy_seconds": 2.204,
+    "zstd_full_medallion_seconds": 2.511,
+    "throughput_mb_per_sec": 8.69
+  },
+  "storage": {
+    "raw_dlis_mb": 21.81,
+    "parquet_snappy_mb": 23.1,
+    "parquet_zstd_mb": 20.23,
+    "gold_delta_mb": 3.66,
+    "zstd_compression_ratio": 1.08
+  },
+  "query_latency": {
+    "dlisio_cold_ms": 746.0,
+    "duckdb_silver_ms": 6.26,
+    "duckdb_gold_ms": 25.11,
+    "speedup_vs_dlisio": 119.2
+  }
+}
