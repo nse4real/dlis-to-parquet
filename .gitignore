@@ -20,6 +20,17 @@ CLAUDE.md
 HANDOFF.md
 *.docx
 
+# Personal media, videos, scripts, and social drafts
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.srt
+*.vtt
+*SOCIAL_LAUNCH_KIT*
+
 # Tooling & test caches
 .pytest_cache/
 .ruff_cache/
