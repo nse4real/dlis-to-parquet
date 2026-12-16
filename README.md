@@ -13,19 +13,27 @@
 [![Azure Bicep + ADF](https://img.shields.io/badge/Azure-ADLS%20Gen2%20%2B%20ADF-1B4D89?style=flat-square&logo=microsoftazure&logoColor=white)](infra/main.bicep)
 [![License: MIT](https://img.shields.io/badge/License-MIT-57534E?style=flat-square)](LICENSE)
 
+[Plain-English Guide](docs/plain-english/README.md) &bull;
 [How it works](#how-it-works) &bull;
 [Subsurface outputs](#subsurface-outputs) &bull;
 [Architecture](#architecture) &bull;
 [5 failure modes](#why-naive-dlis-to-parquet-fails) &bull;
 [Benchmarks](#measured-benchmarks) &bull;
 [Live Azure](#live-azure-cloud-deployment) &bull;
+[Docs map](#documentation--technical--plain-english-editions) &bull;
 [Quickstart](#3-command-quickstart)
 
 </div>
 
 ---
 
+> **Reading: Technical Edition** &nbsp;|&nbsp; **New to oil &amp; gas or prefer plain English?** &rarr; [**Read the Plain-English Guide**](docs/plain-english/README.md) *(same project, zero jargon, 2-minute read)*
+
+---
+
 ## How it works
+
+> **In 20 seconds (Plain English):** Underground well sensors save data in a 1991 binary format (`.dlis`) that dashboards, spreadsheets, and AI tools cannot read natively. `dlis-to-parquet` automatically unpacks, cleans, quality-grades, and standardizes those files into fast cloud tables (**119.2x faster** queries) while safely quarantining damaged sections &mdash; [**read the full Plain-English overview &rarr;**](docs/plain-english/README.md)
 
 **The problem:** Decades of oil and gas wireline and LWD well logs sit locked inside **RP66 v1 (`.dlis`)** — a 1991 binary format that Databricks, Microsoft Fabric, DuckDB, and Power BI cannot read natively. Simply "dumping DLIS to Parquet" silently corrupts depths, breaks BI tools on 192-column borehole images, and lets `-999.25` tool dropouts poison reservoir averages.
 
@@ -88,6 +96,8 @@ Five interactive tabs: Overview & QA Scorecard, Plotly Triple-Combo, 192-FMI Hea
 
 ## Architecture
 
+*Deep dive: [Technical Architecture ADRs](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Plain-English Architecture Guide](docs/plain-english/ARCHITECTURE.md)*
+
 ![Subsurface Lakehouse Architecture](docs/assets/architecture.png)
 
 <details>
@@ -131,6 +141,8 @@ lakehouse/
 ---
 
 ## Why naive DLIS-to-Parquet fails
+
+*Data rules &amp; QA scorecard: [Technical Domain Data Contract](docs/DOMAIN_DATA_CONTRACT.md) &nbsp;|&nbsp; [Plain-English Data Rules Guide](docs/plain-english/DOMAIN_DATA_CONTRACT.md)*
 
 | Trap in real well logs | What breaks naively | How `dlis-to-parquet` solves it |
 |---|---|---|
@@ -306,6 +318,18 @@ df = query_lakehouse("out/lakehouse", "SELECT _well_id, AVG(PHID) AS avg_phid FR
 
 ---
 
+## Documentation — Technical & Plain-English editions
+
+Every markdown document in this repository has a matched **Plain-English Guide** written without jargon for executives, hiring managers, recruiters, founders, and cross-functional teammates:
+
+| Guide | Technical Edition (Engineering &amp; Domain Specs) | Plain-English Edition (Zero Jargon, Analogies) |
+|---|---|---|
+| **Project Overview** | *You are here* &mdash; [`README.md`](README.md) | [Plain-English Project Guide](docs/plain-english/README.md) |
+| **System Architecture** | [Architecture Decision Records (ADRs)](docs/ARCHITECTURE.md) | [Plain-English Architecture Guide](docs/plain-english/ARCHITECTURE.md) |
+| **Subsurface Data Rules &amp; QA** | [Subsurface Domain Data Contract](docs/DOMAIN_DATA_CONTRACT.md) | [Plain-English Data Rules &amp; QA Guide](docs/plain-english/DOMAIN_DATA_CONTRACT.md) |
+
+---
+
 ## Project structure
 
 ```text
@@ -317,7 +341,7 @@ dlis-to-parquet/
 ├── infra/                   # Parameterized Azure Bicep IaC (ADLS Gen2 + ADF + RBAC) & deploy scripts
 ├── azure_func/              # Serverless Azure Functions v2 ingestion handler
 ├── notebooks/               # Azure Databricks Unity Catalog & Microsoft Fabric Lakehouse notebooks
-├── docs/                    # Architecture ADRs, Domain Data Contract, Social Launch Kit & PNG/GIF assets
+├── docs/                    # Architecture ADRs, Domain Data Contract, plain-english/ guides & PNG/GIF assets
 └── .github/workflows/ci.yml # Automated Ruff lint + Pytest + CLI smoke CI
 ```
 

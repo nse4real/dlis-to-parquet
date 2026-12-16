@@ -1,5 +1,7 @@
 # Subsurface Domain Data Contract
 
+> **Reading: Technical Edition** ([Technical Home](../README.md)) &nbsp;|&nbsp; **Prefer simple explanations without subsurface jargon?** &rarr; [**Switch to Plain-English Data Rules Guide**](plain-english/DOMAIN_DATA_CONTRACT.md)
+
 ## 1. Energistics PWLS v3.0 Mnemonic Normalization
 
 The engine maps 80+ service-company mnemonics (Schlumberger, Halliburton, Baker Hughes, Weatherford) to canonical PWLS classes while preserving unmapped vendor curves as passthrough columns:
@@ -53,3 +55,10 @@ Grades: `PASS` (score >= 90, no warnings), `WARN` (60-89 or advisory warnings), 
 Every converted logical file emits `osdu:wks:work-product-component--WellLog:1.2.0` JSON with `WellboreID`, `TopMeasuredDepth`, `BottomMeasuredDepth`, `SourceSHA256`, `Curves[]`, and `Datasets[]`.
 
 Quarantine DLQ reasons: `LOAD_FAILURE`, `TRUNCATED_FILE`, `MISSING_CHANNEL_REF`, `EMPTY_FRAME`, `CORRUPT_CURVE_DATA`, `QA_THRESHOLD_BREACH`.
+
+---
+
+**Related guides:**
+[Plain-English Data Rules Guide](plain-english/DOMAIN_DATA_CONTRACT.md) &bull;
+[Architecture ADRs](ARCHITECTURE.md) &bull;
+[Technical Home](../README.md)

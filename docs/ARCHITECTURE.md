@@ -1,5 +1,7 @@
 # Architecture Decision Records (ADRs)
 
+> **Reading: Technical Edition** ([Technical Home](../README.md)) &nbsp;|&nbsp; **Prefer simple analogies without jargon?** &rarr; [**Switch to Plain-English Architecture Guide**](plain-english/ARCHITECTURE.md)
+
 ## ADR-001: One Hive-Partitioned Silver Parquet File per (Logical File, Frame)
 
 **Context:** An RP66 v1 DLIS file is a container of multiple Logical Files (`LF0..LFn`), each containing multiple Frames (`MAIN_60B`, `FMI_IMAGE`, `SONIC_WF`, `LWD_TIME`) with incompatible sampling rates, channel counts, and index domains.
@@ -56,3 +58,10 @@ silver/
 **Context:** Legacy archives routinely contain truncated tails, non-ASCII object names (`encoded-obname.dlis`), and dangling channel references (`CHANN1` missing). Hard failures aborting the whole file discard valid frames.
 
 **Decision:** Configure `dlisio.common.ErrorHandler` to log rather than abort, sanitize all path/partition identifiers to ASCII-safe slugs, isolate per-frame errors into `/quarantine/<stem>__quarantine.json` with a typed `QuarantineReason`, and record every frame outcome in an ACID Delta table (`manifests/delta/conversion_runs/`).
+
+---
+
+**Related guides:**
+[Plain-English Architecture Guide](plain-english/ARCHITECTURE.md) &bull;
+[Domain Data Contract](DOMAIN_DATA_CONTRACT.md) &bull;
+[Technical Home](../README.md)
